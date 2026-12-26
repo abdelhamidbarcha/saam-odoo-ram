@@ -20,7 +20,7 @@
         <field name="production_id"/>
         <field name="expected_label"/>
         <field name="attempt"/>
-        <field name="diagnosis"/>
+        <field name="diagnosis" decoration-danger="state == 'rework'" decoration-success="state == 'approved'"/>
         <field name="technician_id" optional="show"/>
         <field name="state" widget="badge" decoration-success="state == 'approved'"
                decoration-warning="state == 'review'" decoration-danger="state == 'rework'"/>
@@ -31,7 +31,7 @@
     <field name="name">saam.ram.control.form</field>
     <field name="model">saam.ram.control</field>
     <field name="arch" type="xml">
-      <form string="Contrôle RAM" delete="0" duplicate="0">
+      <form class="saam_ram_form" string="Contrôle RAM" delete="0" duplicate="0">
         <header>
           <button name="action_submit" type="object" string="Comparer" class="btn-primary"
                   groups="saam_ram_control.group_technician,base.group_system" invisible="not id or state != 'draft'"/>
@@ -55,6 +55,18 @@
             <label for="name"/>
             <h1><field name="name" placeholder="Ex. PC-CASA-001" readonly="id"/></h1>
           </div>
+          <div class="saam_stats" invisible="not id">
+            <div><small>Répartition prévue</small><strong><field name="expected_label"/></strong></div>
+            <div><small>Capacité prévue</small><strong><field name="expected_gb"/> Go</strong></div>
+            <div><small>Capacité détectée</small>
+              <strong invisible="not complete or diagnosis == 'Relevé incomplet'"><field name="detected_gb"/> Go</strong>
+              <strong invisible="complete and diagnosis != 'Relevé incomplet'">—</strong>
+            </div>
+            <div><small>Écart</small>
+              <strong invisible="not complete or diagnosis == 'Relevé incomplet'"><span invisible="difference &lt;= 0">+</span><field name="difference"/> Go</strong>
+              <strong invisible="complete and diagnosis != 'Relevé incomplet'">—</strong>
+            </div>
+          </div>
           <group>
             <group string="Origine">
               <field name="company_id" invisible="1"/>
@@ -66,30 +78,31 @@
             </group>
             <group string="Résultat" invisible="not id">
               <field name="attempt"/>
-              <field name="expected_label"/>
-              <field name="expected_gb"/>
-              <field name="detected_gb" invisible="not complete or diagnosis == 'Relevé incomplet'"/>
-              <field name="difference" invisible="not complete or diagnosis == 'Relevé incomplet'"/>
-              <field name="diagnosis" class="fw-bold"/>
+              <field name="diagnosis" class="fw-bold" decoration-danger="state == 'rework'" decoration-success="state == 'approved'"/>
+              <field name="reviewer_id" invisible="state != 'approved'"/>
+              <field name="approved_at" invisible="state != 'approved'"/>
             </group>
           </group>
-          <group string="Relevé BIOS / UEFI" invisible="not id">
-            <div colspan="2" class="text-muted">
-              Ajouter une ligne par emplacement vérifié. Saisir 0 pour un emplacement vide.
-              En cas de détail inaccessible, conserver le brouillon. Les anciens essais restent visibles.
-            </div>
-            <field name="reading_ids" nolabel="1" colspan="2" readonly="state != 'draft'" context="{'default_attempt': attempt}">
-              <list editable="bottom" default_order="attempt desc, slot">
-                <field name="attempt" readonly="1"/>
-                <field name="slot" placeholder="DIMM1" readonly="attempt != parent.attempt"/>
-                <field name="capacity" readonly="attempt != parent.attempt"/>
+          <div class="saam_status saam_hold" invisible="state != 'rework'">Contrôle à reprendre. Ouvrez un nouvel essai pour saisir les mesures corrigées. Les essais précédents restent visibles.</div>
+          <div class="saam_status" invisible="state != 'review'">Le relevé est conforme. Un autre utilisateur habilité doit examiner le contrôle.</div>
+          <div class="saam_status" invisible="state != 'approved'">Contrôle validé. Le bon PDF reprend les mesures de la dernière tentative.</div>
+          <div class="saam_readings" invisible="not id">
+            <h4>Relevé BIOS / UEFI</h4>
+            <p class="text-muted" invisible="state != 'draft'">
+              Dans Emplacement, saisissez le nom du connecteur (ex. DIMM1). Dans Capacité, saisissez la valeur en Go (ex. 8).
+              Saisissez 0 uniquement pour un emplacement vérifié vide.
+            </p>
+            <field name="reading_ids" readonly="state != 'draft'" context="{'default_attempt': attempt}">
+              <list editable="bottom" default_order="attempt desc, slot" decoration-muted="attempt != parent.attempt">
+                <field name="attempt" readonly="1" width="90px"/>
+                <field name="slot" string="Emplacement" placeholder="Ex. DIMM1" readonly="attempt != parent.attempt"/>
+                <field name="capacity" string="Capacité (Go)" width="175px" readonly="attempt != parent.attempt"/>
               </list>
             </field>
-            <field name="complete" readonly="state != 'draft'"/>
-          </group>
-          <group string="Visa du responsable" invisible="state != 'approved'">
-            <field name="reviewer_id"/><field name="approved_at"/>
-          </group>
+            <div class="saam_complete" invisible="state != 'draft'">
+              <field name="complete"/><label for="complete"/>
+            </div>
+          </div>
         </sheet>
       </form>
     </field>
@@ -102,8 +115,8 @@
         <templates>
           <t t-name="card">
             <div class="fw-bold fs-5"><field name="name"/></div>
-            <field name="source"/>
-            <field name="expected_label" class="fw-bold"/>
+            <div class="text-muted"><field name="source"/> · Essai <field name="attempt"/></div>
+            <div class="fw-bold my-1">Prévu · <field name="expected_label"/></div>
             <field name="diagnosis"/>
             <footer><field name="technician_id"/><field name="state" widget="badge" class="ms-auto"/></footer>
           </t>
@@ -119,9 +132,13 @@
         <field name="name"/><field name="production_id"/><field name="technician_id"/>
         <filter name="mine" string="Mes contrôles" domain="[('technician_id', '=', uid)]"/>
         <separator/>
+        <filter name="draft" string="Brouillons" domain="[('state','=','draft')]"/>
         <filter name="rework" string="À reprendre" domain="[('state','=','rework')]"/>
         <filter name="review" string="À valider" domain="[('state','=','review')]"/>
         <filter name="approved" string="Validés" domain="[('state','=','approved')]"/>
+        <separator/>
+        <filter name="exercises" string="Exercices" domain="[('source','!=','mo')]"/>
+        <filter name="workorders" string="Ordres de fabrication" domain="[('source','=','mo')]"/>
         <separator/>
         <filter name="by_state" string="Par état" context="{'group_by':'state'}"/>
       </search>

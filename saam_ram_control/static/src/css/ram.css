@@ -1,0 +1,47 @@
+/* Les styles ne concernent que les fiches du module. */
+.saam_ram_form .saam_stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 12px;
+    margin: 16px 0 24px;
+}
+.saam_ram_form .saam_stats > div {
+    border: 1px solid #cbdfdf;
+    border-top: 3px solid #007467;
+    border-radius: 6px;
+    padding: 12px 16px;
+    background-color: #f3f9f8;
+}
+.saam_ram_form .saam_stats small {
+    display: block;
+    color: #425a70;
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+.saam_ram_form .saam_stats strong {
+    color: #103e4b;
+    font-size: 21px;
+    font-variant-numeric: tabular-nums;
+}
+.saam_ram_form .saam_stats .o_field_widget {
+    display: inline;
+    color: inherit;
+    font-size: inherit;
+}
+.saam_ram_form .saam_status {
+    color: #07564d;
+    background-color: #e6f5f2;
+    padding: 11px 15px;
+    border-left: 4px solid #007467;
+    margin-bottom: 15px;
+}
+.saam_ram_form .saam_hold {
+    color: #7e400e;
+    border-color: #cc782d;
+    background-color: #fff4e4;
+}
+.saam_ram_form .saam_readings {max-width: 860px; margin-top: 18px;}
+.saam_ram_form .saam_readings h4 {font-weight: 650;}
+.saam_ram_form .saam_readings .o_field_one2many {width: 100%;}
+.saam_ram_form .saam_complete {display: flex; gap: 8px; align-items: baseline; margin-top: 10px;}
+.saam_ram_form .saam_complete label {white-space: normal;}

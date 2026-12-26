@@ -155,3 +155,26 @@ class TestPackage(unittest.TestCase):
     def test_sources_compile(self):
         for f in ADDON.rglob('*.py'):
             compile(f.read_text(encoding='utf-8'),str(f),'exec')
+
+    def test_style_and_filters(self):
+        manifest = ast.literal_eval((ADDON/'__manifest__.py').read_text(encoding='utf-8'))
+        for ref in manifest["assets"]["web.assets_backend"]:
+            content = (ADDON.parent/ref).read_text(encoding='utf-8')
+            self.assertIn('.saam_ram_form .saam_stats', content)
+            self.assertEqual(content.count('{'),content.count('}'))
+        views = ET.parse(ADDON/'views/control.xml')
+        filters = {f.get("name") for f in views.findall(".//filter")}
+        self.assertTrue({'workorders', 'exercises', 'rework', 'draft', 'approved', 'review'} <= filters)
+        self.assertIsNotNone(views.find(".//form[@class='saam_ram_form']"))
+        self.assertIn("saam_readings", [e.get("class") for e in views.findall('.//div')])
+
+    def test_layout(self):
+        report = ET.parse(ADDON/'report/certificate.xml')
+        paper = report.find("./record[@id='paper_ram']")
+        self.assertEqual(paper.find("./field[@name='format']").text, 'A4')
+        self.assertEqual(report.find("./record[@id='report_ram']/field[@name='paperformat_id']").get("ref"), 'paper_ram')
+        fields = {f.get("t-field") for f in report.findall(".//*[@t-field]")}
+        self.assertTrue({"o.reviewer_id.name", "o.approved_at", "o.technician_id.name",
+                         "o.production_id.name", "o.expected_label", "o.detected_gb",
+                         "o.expected_gb", "o.difference", "o.name", "line.slot", "line.capacity"} <= fields)
+        self.assertEqual(report.find(".//div[@t-if]").get("t-if"), "o.source != 'mo'")

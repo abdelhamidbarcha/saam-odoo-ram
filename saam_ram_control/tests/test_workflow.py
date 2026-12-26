@@ -93,3 +93,38 @@ class TestSaamRam(TransactionCase):
         self.assertEqual(parts._profile_from_bom(products["PF2"], bom, self.env.company), {"8": 2})
         self.assertTrue({"uom_id", "qty_produced", "product_qty", "bom_id"} <=
                         set(self.env["mrp.production"]._fields))
+
+    def test_shortage_then_excess(self):
+        self.add("DIMM1", 8)
+        self.add("DIMM2", 0)
+        self.card.write({"complete": True})
+        self.card.action_submit()
+        self.assertEqual((self.card.difference, self.card.state), (-8, "rework"))
+        self.card.action_retry()
+        self.add("DIMM1", 8)
+        self.add("DIMM2", 16)
+        self.card.write({"complete": True})
+        self.card.action_submit()
+        self.assertEqual((self.card.detected_gb, self.card.difference), (24, 8))
+        self.assertEqual(self.card.diagnosis, "Capacité excédentaire")
+        self.assertEqual((self.card.attempt, len(self.card.reading_ids)), (2, 4))
+        with self.assertRaises(AccessError):
+            self.card.action_print()
+
+    def test_certificate_html(self):
+        self.add("ANCIEN-ESSAI", 16)
+        self.card.write({"complete": True})
+        self.card.action_submit()
+        self.card.action_retry()
+        self.add("DIMM1", 8)
+        self.add("DIMM2", 8)
+        self.card.write({"complete": True})
+        self.card.action_submit()
+        self.card.with_user(self.reviewer).action_approve()
+        body, fmt = self.env["ir.actions.report"]._render_qweb_html(
+            "saam_ram_control.report_ram", self.card.ids)
+        source = body.decode("utf-8") if isinstance(body, bytes) else str(body)
+        self.assertEqual(fmt, "html")
+        for part in ("SIMULATION", "DIMM1", "DIMM2", self.card.name):
+            self.assertIn(part, source)
+        self.assertNotIn("ANCIEN-ESSAI", source)

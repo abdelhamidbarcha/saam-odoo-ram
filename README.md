@@ -4,9 +4,21 @@ Version de travail pour Odoo Community 20, module technique `saam_ram_control`. 
 
 **Point de départ sous Windows** — Ouvrir [le guide](docs/Guide_RAM_SAAM.pdf) à la page 1. [La fiche de cadrage](docs/Cadrage_SAAM_RAM.pdf) contient le processus et la comparaison documentaire. [La conception](docs/Conception.md) détaille les données, les cas à tester et la démonstration.
 
-## Correctif v3 pour Odoo 20
+## V4 pour Odoo 20
 
-Extraire **SAAM_RAM_Odoo20_v3.zip** dans un dossier vide. Ouvrir le dossier **Projet_RAM_v3**. La version technique est 20.0.1.0.2. L’ancien répertoire de test peut rester en place. Ne fusionner aucun dossier. Le lanceur indique « SAAM RAM v3 » et affiche un diagnostic en cas d’échec. Conserver le journal complet sur son PC.
+La V4 conserve les identifiants XML du module installé, les modèles métier, les données et les groupes de la V3. Elle réorganise les indicateurs et les champs de saisie, distingue les essais précédents et ajoute des filtres. Le rapport dispose de son propre format A4. Les valeurs proviennent de la fiche validée. L’impression d’une simulation reste signalée.
+
+### Si la V3 est déjà installée
+
+1. Utiliser le lanceur de la V4 en dehors de SAAM_Demarrage et suivre la page 1 du guide. Le test sur base vide est distinct d’un test de migration.
+2. Après réussite, créer une sauvegarde ZIP récente de SAAM_corp avec le filestore. Garder la V3 hors du dossier addons comme copie de secours. Ne jamais désinstaller le module pour effectuer la mise à niveau.
+3. Fermer les formulaires puis lancer Arreter.cmd. Déplacer l’ancien dossier saam_ram_control vers un dossier de secours hors de addons. Copier le nouveau dossier saam_ram_control dans addons. Garder saam_donnees intact. Démarrer avec Demarrer.cmd.
+4. Dans Apps en mode développeur, mettre à jour la liste des Apps, supprimer les filtres et rechercher le module saam_ram_control. Dans le menu de sa fiche, utiliser la commande de mise à niveau du module installé. Contrôler la version 20.0.1.1.0. Actualiser avec Ctrl + F5.
+5. Ouvrir PC-DEMO-001 et réimprimer le bon validé avec le bouton Bon PDF. Comparer le résultat à la première sortie. Contrôler ensuite PC-DEMO-002 et PC-SAAM-002 sans changer leurs états. Vérifier les filtres et les colonnes du kanban. En cas de problème, conserver le détail de l’erreur. Une simple remise des anciens fichiers ne rétablit pas les vues déjà chargées en base.
+
+### Contenu de la livraison
+
+Extraire **SAAM_RAM_Odoo20_v4.zip** dans un dossier vide. Ouvrir le dossier **Projet_RAM_v4**. La version technique est 20.0.1.1.0. L’ancien répertoire de test peut rester en place. Ne fusionner aucun dossier. Le lanceur indique « SAAM RAM v4 » et affiche un diagnostic en cas d’échec. Conserver le journal complet sur son PC.
 
 Le bouton **Bon PDF** demande directement le rapport avec `config=False` après le contrôle de l’autorisation et du visa. Ce choix reste local au bouton et laisse la configuration générale de la société intacte. Le test vérifie le type d’action, le modèle QWeb, le format PDF et l’identité de la fiche demandée. Il faut encore ouvrir le PDF dans le navigateur et vérifier le contenu du document après validation.
 
@@ -16,18 +28,18 @@ Le cahier des charges cite le nom historique ir.model.access.csv. Dans Odoo 20, 
 
 Prérequis pour le lanceur fourni • Windows, PowerShell, Docker Desktop démarré avec moteur Linux local, Docker Compose, accès aux images odoo:20.0 et postgres:16. Le script vérifie le contexte local Windows par canal nommé. Il ne nécessite aucun identifiant de SAAM_corp.
 
-1. Extraire le ZIP dans un nouveau dossier de Documents. Garder ensemble les éléments de Projet_RAM_v3. Conserver séparément la sauvegarde ZIP de SAAM_corp.
+1. Extraire le ZIP dans un nouveau dossier de Documents. Garder ensemble les éléments de Projet_RAM_v4. Conserver séparément la sauvegarde ZIP de SAAM_corp.
 2. Lancer **Tester_RAM.cmd**. Le script crée un projet Compose temporaire avec un nom aléatoire, une base PostgreSQL en mémoire, un mot de passe éphémère et le module en lecture seule. Aucun port n’est publié. Le script attend la fin d’Odoo puis retire les conteneurs et volumes du seul projet de test. Laisser la fenêtre ouverte.
-3. Lire le bilan. Le message **TEST RAM REUSSI** exige une sortie correcte du processus, la présence de TestSaamRam et un bilan reconnu avec au moins cinq tests sans échec ni erreur. Si le format du journal diffère, vérifier manuellement le bilan dans test_ram.log. Si le test échoue, relever la première erreur ou le dernier Traceback et conserver le journal localement. Ne pas poursuivre l’installation avant résolution.
+3. Lire le bilan. Le message **TEST RAM REUSSI** exige une sortie correcte du processus, la présence de TestSaamRam et un bilan reconnu avec au moins sept tests, dont les deux cas ajoutés en V4, sans échec ni erreur. Si le format du journal diffère, vérifier manuellement le bilan dans test_ram.log. Si le test échoue, relever la première erreur ou le dernier Traceback et conserver le journal localement. Ne pas poursuivre l’installation avant résolution.
 4. Conserver une capture du bilan pour le rapport. La base temporaire disparaît après le test. Il est normal qu’aucune page du navigateur ne s’ouvre.
 
-Sans Docker, les calculs et déclarations se vérifient séparément depuis Projet_RAM_v3 avec Python 3.10 ou supérieur.
+Sans Docker, les calculs et déclarations se vérifient séparément depuis Projet_RAM_v4 avec Python 3.10 ou supérieur.
 
 ```shell
 python -B -m unittest discover -s tests -v
 ```
 
-Les 16 tests externes couvrent le moteur, le CSV du TP5, les fichiers déclarés, les boutons, les droits Odoo 20 et les restrictions par société ainsi que le modèle du bon PDF et la syntaxe Python. Les 5 tests Odoo couvrent l’écart, la correction et l’approbation, le retour en atelier, la référence manquante et la nomenclature multiniveau. Il reste à vérifier les vraies permissions des trois rôles, le rendu PDF, les vues et le lien avec un ordre terminé dans l’interface.
+Les 18 tests externes couvrent le moteur, le CSV du TP5, les fichiers déclarés, les boutons, les droits Odoo 20 et les restrictions par société ainsi que le modèle du bon PDF et la syntaxe Python. Les 7 tests Odoo couvrent l’écart, la correction et l’approbation, le retour en atelier, la référence manquante, la nomenclature multiniveau, les écarts successifs et le rendu HTML du bon. Il reste à vérifier les vraies permissions des trois rôles, le rendu PDF, les vues et le lien avec un ordre terminé dans l’interface.
 
 ## 2. Installer sur l’environnement de projet
 
@@ -67,7 +79,7 @@ Pour vérifier le lien avec le TP5, sélectionner **Ordre de fabrication**, vér
 
 ## 4. Versionner et préparer la remise
 
-L’archive distribuée contient SAAM_RAM.bundle, une copie du dépôt Git local au moment de la livraison. Depuis le dossier extrait Projet_RAM_v3, restaurer l’historique dans un nouveau dossier avec Git installé.
+L’archive distribuée contient SAAM_RAM.bundle, une copie du dépôt Git local au moment de la livraison. Depuis le dossier extrait Projet_RAM_v4, restaurer l’historique dans un nouveau dossier avec Git installé.
 
 ```shell
 git clone SAAM_RAM.bundle ../SAAM_RAM_git

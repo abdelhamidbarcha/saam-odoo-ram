@@ -1,39 +1,99 @@
 <odoo>
+  <record id="paper_ram" model="report.paperformat">
+    <field name="name">SAAM • Bon RAM A4</field>
+    <field name="format">A4</field>
+    <field name="orientation">Portrait</field>
+    <field name="margin_top">14</field>
+    <field name="margin_bottom">14</field>
+    <field name="margin_left">15</field>
+    <field name="margin_right">15</field>
+    <field name="header_line" eval="False"/>
+    <field name="header_spacing">0</field>
+  </record>
   <record id="report_ram" model="ir.actions.report">
     <field name="name">Bon de conformité RAM</field>
     <field name="model">saam.ram.control</field>
     <field name="report_type">qweb-pdf</field>
+    <field name="paperformat_id" ref="paper_ram"/>
     <field name="report_name">saam_ram_control.bon_ram</field>
     <field name="print_report_name">'RAM-%s' % object.id</field>
   </record>
   <template id="bon_ram">
     <t t-call="web.html_container">
       <t t-foreach="docs" t-as="o">
-        <t t-call="web.external_layout">
-          <div class="page">
-            <div style="color:#15675e;letter-spacing:2px">SAAM  /  CONTRÔLE AVANT EXPÉDITION</div>
-            <h2 style="margin-top:14px">Bon de conformité RAM nº <span t-out="o.id"/></h2>
-            <h3 t-if="o.source != 'mo'" style="color:#9a4200">SIMULATION • Sans valeur de livraison</h3>
-            <p><strong>PC </strong><span t-field="o.name"/> · <span t-field="o.source"/>
-              <t t-if="o.production_id"> · <span t-field="o.production_id.name"/> · <span t-field="o.product_id.name"/></t>
-            </p>
-            <p><strong>Prévision </strong><span t-field="o.expected_label"/> · <strong>Détection </strong>
-              <span t-field="o.detected_gb"/> Go · <strong>Écart </strong><span t-field="o.difference"/> Go</p>
-            <table class="table table-sm">
-              <thead><tr><th>Essai validé</th><th>Emplacement</th><th>Capacité (Go)</th></tr></thead>
+        <div class="article" data-oe-model="saam.ram.control" t-att-data-oe-id="o.id" t-att-data-oe-lang="o.env.lang">
+          <div class="page saam-cert">
+            <style>
+              .saam-cert {font-family:Arial,sans-serif;color:#193449;font-size:11pt;line-height:1.4;}
+              .saam-cert table {border-collapse:collapse;width:100%;border-spacing:0;table-layout:fixed;margin:0;border:0;}
+              .saam-cert tr, .saam-cert .visa {page-break-inside:avoid;}
+              .saam-cert td,.saam-cert th {border:0;vertical-align:top;padding:9px 11px;word-wrap:break-word;}
+              .saam-cert .tag {font-size:8.5pt;text-transform:uppercase;letter-spacing:1.2px;font-weight:bold;color:#486277;}
+              .saam-cert .cap {font-size:13pt;font-weight:bold;color:#00695f;margin:19px 0 7px;page-break-after:avoid;}
+              .saam-cert .right {text-align:right;}
+              .saam-cert .figures td {background-color:#ebf5f3;border-right:3px solid white;padding:15px 10px;}
+              .saam-cert .metric {font-weight:bold;font-size:16pt;color:#00695f;}
+              .saam-cert .ram-slots th {background-color:#18364b;color:white;font-weight:bold;text-align:left;}
+              .saam-cert .ram-slots td {border-bottom:1px solid #c9d7df;}
+              .saam-cert .ram-slots th.right {text-align:right;}
+            </style>
+            <table width="100%" style="border-top:5px solid #00695f">
+              <tr>
+                <td style="padding-left:0;color:#00695f;font-size:14pt;font-weight:bold"><span t-field="o.company_id.name"/></td>
+                <td class="right tag" style="padding-right:0;padding-top:15px">Contrôle avant expédition</td>
+              </tr>
+            </table>
+            <div style="font-size:22pt;font-weight:bold;margin:12px 0 4px">Bon de conformité RAM</div>
+            <div style="color:#466276;margin-bottom:18px">Bon nº <span t-out="o.id"/>   ·   Validé le <span t-field="o.approved_at"/></div>
+            <div t-if="o.source != 'mo'" style="background-color:#fff1dc;color:#8a450d;border-left:4px solid #bc641a;padding:10px 14px;margin-bottom:16px">
+              <strong>SIMULATION</strong>  •  Sans valeur de livraison
+            </div>
+            <table width="100%" style="background-color:#f3f6f9">
+              <tr>
+                <td><div class="tag">Référence PC</div><strong t-field="o.name"/></td>
+                <td><div class="tag">Source</div><span t-field="o.source"/></td>
+              </tr>
+              <tr t-if="o.production_id">
+                <td><div class="tag">Ordre</div><span t-field="o.production_id.name"/></td>
+                <td><div class="tag">Produit fini</div><span t-field="o.product_id.name"/></td>
+              </tr>
+            </table>
+            <div class="cap">01  /  Répartition conforme</div>
+            <table width="100%" class="figures">
+              <tr>
+                <td style="width:31%"><div class="tag">Profil prévu</div><div class="metric"><span t-field="o.expected_label"/></div></td>
+                <td><div class="tag">Prévus</div><div class="metric"><span t-field="o.expected_gb"/> Go</div></td>
+                <td><div class="tag">Détectés</div><div class="metric"><span t-field="o.detected_gb"/> Go</div></td>
+                <td><div class="tag">Écart</div><div class="metric"><span t-field="o.difference"/> Go</div></td>
+              </tr>
+            </table>
+            <div class="cap">02  /  Relevé BIOS ou UEFI</div>
+            <table width="100%" class="ram-slots">
+              <thead><tr><th style="width:24%">Essai validé</th><th style="width:42%">Emplacement</th><th class="right">Capacité (Go)</th></tr></thead>
               <tbody>
                 <t t-foreach="o.reading_ids" t-as="line">
                   <tr t-if="line.attempt == o.attempt">
-                    <td><span t-field="line.attempt"/></td><td><span t-field="line.slot"/></td><td><span t-field="line.capacity"/></td>
+                    <td><span t-field="line.attempt"/></td>
+                    <td><strong t-field="line.slot"/></td>
+                    <td class="right"><span t-field="line.capacity"/></td>
                   </tr>
                 </t>
               </tbody>
             </table>
-            <p><strong>Technicien </strong><span t-field="o.technician_id.name"/></p>
-            <p><strong>Validé par </strong><span t-field="o.reviewer_id.name"/> · <span t-field="o.approved_at"/></p>
-            <p>La répartition déclarée correspond à la prévision enregistrée. Le relevé est saisi manuellement.</p>
+            <div class="visa">
+              <div class="cap">03  /  Validation indépendante</div>
+              <table width="100%" style="background-color:#f3f6f9">
+                <tr>
+                  <td><div class="tag">Technicien</div><strong t-field="o.technician_id.name"/></td>
+                  <td><div class="tag">Validé par</div><strong t-field="o.reviewer_id.name"/></td>
+                </tr>
+              </table>
+              <div style="margin-top:22px;padding-top:11px;border-top:1px solid #c9d7df;font-size:9.5pt;color:#456077">
+                Le technicien a saisi les capacités par emplacement. La comparaison porte sur le dernier essai validé. L’historique des essais reste disponible dans la fiche Odoo.
+              </div>
+            </div>
           </div>
-        </t>
+        </div>
       </t>
     </t>
   </template>
