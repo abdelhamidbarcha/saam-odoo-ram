@@ -2,7 +2,7 @@
 
 ## Décision métier
 
-La fiche de cadrage documente le scénario, les acteurs et les solutions voisines étudiées. La contribution proposée associe la nomenclature multiniveau au relevé manuel des barrettes reconnues par le PC. Les descriptions consultées ne suffisent pas à garantir l’absence d’équivalent. Refaire la recherche Odoo Apps avant la remise et dater les résultats.
+La fiche de cadrage documente le scénario, les acteurs et les solutions voisines étudiées. La contribution proposée associe la nomenclature multiniveau au relevé manuel des barrettes reconnues par le PC. Les descriptions consultées ne suffisent pas à garantir l’absence d’équivalent. La comparaison du 26 décembre 2026 et les résultats sont disponibles dans [Recette.md](Recette.md).
 
 Dans le TP5, un boîtier S1 contient déjà une barrette A5. Le PF1 n’en ajoute aucune. Le PF2 en ajoute une. Le contrôle du PF2 attend donc deux barrettes de 8 Go. Une seule de 16 Go donne un écart nul et déclenche quand même une reprise. Cette règle de composition exacte est un choix métier proposé pour SAAM corp.
 
