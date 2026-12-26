@@ -5,7 +5,7 @@ if not exist "saam_ram_control\__manifest__.py" goto error
 if not exist "compose.test.yaml" goto error
 if not exist "saam_ram_control\security\ir.access.csv" goto error
 if exist "saam_ram_control\security\ir.model.access.csv" goto mixed
-echo SAAM RAM v2 - Odoo 20 - Test sur base temporaire
+echo SAAM RAM v3 - Odoo 20 - Test sur base temporaire
 docker info >nul 2>&1
 if errorlevel 1 goto error
 powershell.exe -NoProfile -NonInteractive -Command "$uri=$env:DOCKER_HOST; if ($env:DOCKER_CONTEXT -or !$uri) { $uri = docker context inspect --format '{{.Endpoints.docker.Host}}'; if ($LASTEXITCODE -ne 0) {exit 1} }; if (([string]$uri).Trim() -notlike 'npipe://*') {exit 1}; exit 0"
@@ -35,7 +35,7 @@ goto diagnostic
 :inspect
 echo BILAN A VERIFIER. Le format ou le nombre de tests est inattendu.
 :diagnostic
-echo ===== DIAGNOSTIC RAM v2 =====
+echo ===== DIAGNOSTIC RAM v3 =====
 powershell.exe -NoProfile -NonInteractive -Command "$lines=@(Get-Content -LiteralPath 'test_ram.log' -Encoding UTF8); $pattern='Traceback|[a-zA-Z]+(?:Error|Exception):|\b(?:ERROR|CRITICAL|FATAL|FAIL)\b|while parsing|Error while validating|Invalid field|[0-9]+ failed,|unable to|cannot |failed to'; $hits=@($lines | Select-String -Pattern $pattern); $out=@(); if($hits.Count -gt 0){ $out+=@($hits | Select-Object -First 3 | ForEach-Object { $_.Line }); $out+=@($hits | Select-Object -Last 7 | ForEach-Object { $_.Line }); $pos=$hits[-1].LineNumber-1; $out+=$lines[([Math]::Max(0,$pos-2))..([Math]::Min($lines.Count-1,$pos+6))] } else { $out+=@($lines | Where-Object { $_ -notmatch 'db-1\s+\||Stopping|Stopped|exited with code|shutting down|shutdown|Closed [0-9]+ connections' } | Select-Object -Last 18) }; $out | Select-Object -Unique | ForEach-Object { $_.Replace($env:SAAM_TEST_PASSWORD,'[masque]') -replace '(?i)(password|passwd|token|secret)\s*[:=]\s*\S+','[masque]' }"
 echo ===== FIN DU DIAGNOSTIC =====
 echo Journal complet dans test_ram.log a cote du lanceur.

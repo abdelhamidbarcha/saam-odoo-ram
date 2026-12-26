@@ -49,7 +49,11 @@ class TestSaamRam(TransactionCase):
             self.card.write({"state": "approved"})
         self.card.with_user(self.reviewer).action_approve()
         self.assertEqual(self.card.state, "approved")
-        self.assertEqual(self.card.action_print()["type"], "ir.actions.report")
+        action = self.card.action_print()
+        self.assertEqual(action["type"], "ir.actions.report")
+        self.assertEqual(action["report_name"], "saam_ram_control.bon_ram")
+        self.assertEqual(action["report_type"], "qweb-pdf")
+        self.assertEqual(action["context"]["active_ids"], self.card.ids)
         with self.assertRaises(AccessError):
             first.unlink()
 

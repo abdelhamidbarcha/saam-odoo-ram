@@ -140,6 +140,18 @@ class TestPackage(unittest.TestCase):
             'saam.ram.part': "['|', ('template_id.company_id', '=', False), ('template_id.company_id', 'in', company_ids)]",
         })
 
+    def test_certificate(self):
+        xml = ET.parse(ADDON/'report/certificate.xml')
+        action = xml.find("./record[@id='report_ram']")
+        self.assertEqual(action.get('model'), "ir.actions.report")
+        fields = {field.get('name'):field.text for field in action.findall('field')}
+        self.assertEqual(fields['model'], 'saam.ram.control')
+        self.assertEqual(fields['report_type'], 'qweb-pdf')
+        self.assertEqual(fields['report_name'], 'saam_ram_control.bon_ram')
+        template = xml.find("./template[@id='bon_ram']")
+        self.assertIn("SIMULATION", "".join(template.itertext()))
+        self.assertIsNotNone(template.find(".//tr[@t-if='line.attempt == o.attempt']"))
+
     def test_sources_compile(self):
         for f in ADDON.rglob('*.py'):
             compile(f.read_text(encoding='utf-8'),str(f),'exec')

@@ -230,7 +230,9 @@ class RamControl(models.Model):
     def action_print(self):
         self.ensure_one()
         self._allow_print()
-        return self.env.ref("saam_ram_control.report_ram").report_action(self)
+        # Imprimer ce bon interne même si la société n’a pas encore choisi
+        # de mise en page. Le contrôle des droits et du visa reste obligatoire.
+        return self.env.ref("saam_ram_control.report_ram").report_action(self, config=False)
 
 
 class RamReading(models.Model):

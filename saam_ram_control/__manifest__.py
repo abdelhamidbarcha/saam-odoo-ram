@@ -1,7 +1,7 @@
 {
     "name": "SAAM - Contrôle RAM",
     "summary": "Comparer les barrettes prévues par la nomenclature aux relevés avant expédition",
-    "version": "20.0.1.0.1",
+    "version": "20.0.1.0.2",
     "category": "Manufacturing",
     "author": "SAAM corp / Projet ERP",
     "license": "LGPL-3",
