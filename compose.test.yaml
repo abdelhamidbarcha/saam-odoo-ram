@@ -1,0 +1,27 @@
+# Instance temporaire indépendante. Aucun port publié, aucun volume de SAAM_corp.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${SAAM_TEST_PASSWORD:?Lancer Tester_RAM.cmd}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U odoo -d postgres"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  test:
+    image: odoo:20.0
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: ${SAAM_TEST_PASSWORD:?Lancer Tester_RAM.cmd}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./saam_ram_control:/mnt/extra-addons/saam_ram_control:ro
+    command: ["odoo","-d","saam_ram_test","-i","saam_ram_control","--stop-after-init","--test-tags","/saam_ram_control","--log-level=test"]

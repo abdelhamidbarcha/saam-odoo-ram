@@ -1,0 +1,38 @@
+<odoo>
+  <record id="category_ram" model="ir.module.category">
+    <field name="name">SAAM</field>
+  </record>
+  <record id="privilege_ram" model="res.groups.privilege">
+    <field name="name">Contrôle RAM</field>
+    <field name="category_id" ref="category_ram"/>
+  </record>
+  <record id="group_viewer" model="res.groups">
+    <field name="name">Magasinier RAM</field>
+    <field name="privilege_id" ref="privilege_ram"/>
+  </record>
+  <record id="group_technician" model="res.groups">
+    <field name="name">Technicien RAM</field>
+    <field name="privilege_id" ref="privilege_ram"/>
+    <field name="implied_ids" eval="[(4, ref('group_viewer'))]"/>
+  </record>
+  <record id="group_manager" model="res.groups">
+    <field name="name">Responsable RAM</field>
+    <field name="privilege_id" ref="privilege_ram"/>
+    <field name="implied_ids" eval="[(4, ref('group_viewer'))]"/>
+  </record>
+  <record id="rule_control_company" model="ir.rule">
+    <field name="name">Contrôles RAM des sociétés actives</field>
+    <field name="model_id" ref="model_saam_ram_control"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_line_company" model="ir.rule">
+    <field name="name">Mesures RAM des sociétés actives</field>
+    <field name="model_id" ref="model_saam_ram_reading"/>
+    <field name="domain_force">[('control_id.company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_part_company" model="ir.rule">
+    <field name="name">Articles RAM visibles dans les sociétés actives</field>
+    <field name="model_id" ref="model_saam_ram_part"/>
+    <field name="domain_force">['|', ('template_id.company_id', '=', False), ('template_id.company_id', 'in', company_ids)]</field>
+  </record>
+</odoo>

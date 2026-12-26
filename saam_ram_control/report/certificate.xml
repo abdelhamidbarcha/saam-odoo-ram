@@ -1,0 +1,40 @@
+<odoo>
+  <record id="report_ram" model="ir.actions.report">
+    <field name="name">Bon de conformité RAM</field>
+    <field name="model">saam.ram.control</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">saam_ram_control.bon_ram</field>
+    <field name="print_report_name">'RAM-%s' % object.id</field>
+  </record>
+  <template id="bon_ram">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="o">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <div style="color:#15675e;letter-spacing:2px">SAAM  /  CONTRÔLE AVANT EXPÉDITION</div>
+            <h2 style="margin-top:14px">Bon de conformité RAM nº <span t-out="o.id"/></h2>
+            <h3 t-if="o.source != 'mo'" style="color:#9a4200">SIMULATION • Sans valeur de livraison</h3>
+            <p><strong>PC </strong><span t-field="o.name"/> · <span t-field="o.source"/>
+              <t t-if="o.production_id"> · <span t-field="o.production_id.name"/> · <span t-field="o.product_id.name"/></t>
+            </p>
+            <p><strong>Prévision </strong><span t-field="o.expected_label"/> · <strong>Détection </strong>
+              <span t-field="o.detected_gb"/> Go · <strong>Écart </strong><span t-field="o.difference"/> Go</p>
+            <table class="table table-sm">
+              <thead><tr><th>Essai validé</th><th>Emplacement</th><th>Capacité (Go)</th></tr></thead>
+              <tbody>
+                <t t-foreach="o.reading_ids" t-as="line">
+                  <tr t-if="line.attempt == o.attempt">
+                    <td><span t-field="line.attempt"/></td><td><span t-field="line.slot"/></td><td><span t-field="line.capacity"/></td>
+                  </tr>
+                </t>
+              </tbody>
+            </table>
+            <p><strong>Technicien </strong><span t-field="o.technician_id.name"/></p>
+            <p><strong>Validé par </strong><span t-field="o.reviewer_id.name"/> · <span t-field="o.approved_at"/></p>
+            <p>La répartition déclarée correspond à la prévision enregistrée. Le relevé est saisi manuellement.</p>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

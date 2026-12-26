@@ -1,0 +1,144 @@
+<odoo>
+  <record id="part_list" model="ir.ui.view">
+    <field name="name">saam.ram.part.list</field>
+    <field name="model">saam.ram.part</field>
+    <field name="arch" type="xml">
+      <list string="Articles RAM" editable="bottom" delete="0">
+        <field name="template_id" options="{'no_create': True}" readonly="id"/>
+        <field name="kind"/>
+        <field name="capacity" readonly="kind != 'ram'"/>
+      </list>
+    </field>
+  </record>
+  <record id="control_list" model="ir.ui.view">
+    <field name="name">saam.ram.control.list</field>
+    <field name="model">saam.ram.control</field>
+    <field name="arch" type="xml">
+      <list string="Contrôles RAM" delete="0" duplicate="0">
+        <field name="name"/>
+        <field name="source"/>
+        <field name="production_id"/>
+        <field name="expected_label"/>
+        <field name="attempt"/>
+        <field name="diagnosis"/>
+        <field name="technician_id" optional="show"/>
+        <field name="state" widget="badge" decoration-success="state == 'approved'"
+               decoration-warning="state == 'review'" decoration-danger="state == 'rework'"/>
+      </list>
+    </field>
+  </record>
+  <record id="control_form" model="ir.ui.view">
+    <field name="name">saam.ram.control.form</field>
+    <field name="model">saam.ram.control</field>
+    <field name="arch" type="xml">
+      <form string="Contrôle RAM" delete="0" duplicate="0">
+        <header>
+          <button name="action_submit" type="object" string="Comparer" class="btn-primary"
+                  groups="saam_ram_control.group_technician,base.group_system" invisible="not id or state != 'draft'"/>
+          <button name="action_retry" type="object" string="Nouvel essai" class="btn-primary"
+                  groups="saam_ram_control.group_technician,base.group_system" invisible="state != 'rework'"/>
+          <button name="action_approve" type="object" string="Valider" class="btn-primary"
+                  groups="saam_ram_control.group_manager,base.group_system" invisible="state != 'review'"/>
+          <button name="action_return" type="object" string="Demander une reprise"
+                  groups="saam_ram_control.group_manager,base.group_system" invisible="state != 'review'"/>
+          <button name="action_print" type="object" string="Bon PDF" class="btn-primary" invisible="state != 'approved'"/>
+          <field name="state" widget="statusbar" statusbar_visible="draft,rework,review,approved"/>
+        </header>
+        <sheet>
+          <div class="alert alert-info" role="alert" invisible="id">
+            Choisir une source, donner une référence unique au PC et enregistrer avant la saisie des mesures.
+          </div>
+          <div class="alert alert-warning" role="alert" invisible="source == 'mo'">
+            Exercice fictif sans mouvement de stock. Le PDF sera identifié comme simulation.
+          </div>
+          <div class="oe_title">
+            <label for="name"/>
+            <h1><field name="name" placeholder="Ex. PC-CASA-001" readonly="id"/></h1>
+          </div>
+          <group>
+            <group string="Origine">
+              <field name="company_id" invisible="1"/>
+              <field name="source" readonly="id"/>
+              <field name="production_id" domain="[('state','=','done'),('company_id','=',company_id)]"
+                     options="{'no_create': True}" readonly="id" invisible="source != 'mo'" required="source == 'mo'"/>
+              <field name="product_id" invisible="source != 'mo' or not id"/>
+              <field name="technician_id"/>
+            </group>
+            <group string="Résultat" invisible="not id">
+              <field name="attempt"/>
+              <field name="expected_label"/>
+              <field name="expected_gb"/>
+              <field name="detected_gb" invisible="not complete or diagnosis == 'Relevé incomplet'"/>
+              <field name="difference" invisible="not complete or diagnosis == 'Relevé incomplet'"/>
+              <field name="diagnosis" class="fw-bold"/>
+            </group>
+          </group>
+          <group string="Relevé BIOS / UEFI" invisible="not id">
+            <div colspan="2" class="text-muted">
+              Ajouter une ligne par emplacement vérifié. Saisir 0 pour un emplacement vide.
+              En cas de détail inaccessible, conserver le brouillon. Les anciens essais restent visibles.
+            </div>
+            <field name="reading_ids" nolabel="1" colspan="2" readonly="state != 'draft'" context="{'default_attempt': attempt}">
+              <list editable="bottom" default_order="attempt desc, slot">
+                <field name="attempt" readonly="1"/>
+                <field name="slot" placeholder="DIMM1" readonly="attempt != parent.attempt"/>
+                <field name="capacity" readonly="attempt != parent.attempt"/>
+              </list>
+            </field>
+            <field name="complete" readonly="state != 'draft'"/>
+          </group>
+          <group string="Visa du responsable" invisible="state != 'approved'">
+            <field name="reviewer_id"/><field name="approved_at"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="control_kanban" model="ir.ui.view">
+    <field name="name">saam.ram.control.kanban</field>
+    <field name="model">saam.ram.control</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="state" records_draggable="false" quick_create="false" group_create="false">
+        <templates>
+          <t t-name="card">
+            <div class="fw-bold fs-5"><field name="name"/></div>
+            <field name="source"/>
+            <field name="expected_label" class="fw-bold"/>
+            <field name="diagnosis"/>
+            <footer><field name="technician_id"/><field name="state" widget="badge" class="ms-auto"/></footer>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="control_search" model="ir.ui.view">
+    <field name="name">saam.ram.control.search</field>
+    <field name="model">saam.ram.control</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name"/><field name="production_id"/><field name="technician_id"/>
+        <filter name="mine" string="Mes contrôles" domain="[('technician_id', '=', uid)]"/>
+        <separator/>
+        <filter name="rework" string="À reprendre" domain="[('state','=','rework')]"/>
+        <filter name="review" string="À valider" domain="[('state','=','review')]"/>
+        <filter name="approved" string="Validés" domain="[('state','=','approved')]"/>
+        <separator/>
+        <filter name="by_state" string="Par état" context="{'group_by':'state'}"/>
+      </search>
+    </field>
+  </record>
+  <record id="controls" model="ir.actions.act_window">
+    <field name="name">Contrôles RAM</field><field name="res_model">saam.ram.control</field>
+    <field name="view_mode">list,kanban,form</field>
+    <field name="search_view_id" ref="control_search"/>
+    <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Créer le premier contrôle</p>
+      <p>Choisir Exercice PF2 pour essayer la comparaison sans toucher aux ordres de fabrication.</p></field>
+  </record>
+  <record id="parts" model="ir.actions.act_window">
+    <field name="name">Articles RAM</field><field name="res_model">saam.ram.part</field>
+    <field name="view_mode">list</field>
+  </record>
+  <menuitem id="menu_ram" name="Contrôle RAM" sequence="48" groups="saam_ram_control.group_viewer,base.group_system"/>
+  <menuitem id="menu_controls" name="Contrôles" parent="menu_ram" action="controls" sequence="10"/>
+  <menuitem id="menu_parts" name="Articles RAM" parent="menu_ram" action="parts" sequence="20" groups="saam_ram_control.group_manager,base.group_system"/>
+</odoo>
