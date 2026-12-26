@@ -4,6 +4,12 @@ Version de travail pour Odoo Community 20, module technique `saam_ram_control`. 
 
 **Point de départ sous Windows** — Ouvrir [le guide](docs/Guide_RAM_SAAM.pdf) à la page 1. [La fiche de cadrage](docs/Cadrage_SAAM_RAM.pdf) contient le processus et la comparaison documentaire. [La conception](docs/Conception.md) détaille les données, les cas à tester et la démonstration.
 
+## Correctif v2 pour Odoo 20
+
+Extraire **SAAM_RAM_Odoo20_v2.zip** dans un dossier vide. Utiliser son dossier **Projet_RAM_v2** partout où le guide initial indique Projet_RAM. La version technique est 20.0.1.0.1. L’ancien répertoire de test peut rester en place. Ne fusionner aucun dossier. Le lanceur indique « SAAM RAM v2 » et affiche un diagnostic en cas d’échec. Conserver le journal complet sur son PC.
+
+Le cahier des charges cite le nom historique ir.model.access.csv. Dans Odoo 20, le fichier correspondant est **security/ir.access.csv**. Ses dix permissions sont complétées par trois restrictions communes aux sociétés actives. security/groups.xml déclare les groupes. Références pour le rapport • [droits Odoo 20](https://www.odoo.com/documentation/20.0/fr/developer/tutorials/server_framework_101/04_securityintro.html) et [règles par société](https://www.odoo.com/documentation/20.0/developer/tutorials/restrict_data_access.html).
+
 ## 1. Vérifier sur une base vierge
 
 Prérequis pour le lanceur fourni • Windows, PowerShell, Docker Desktop démarré avec moteur Linux local, Docker Compose, accès aux images odoo:20.0 et postgres:16. Le script vérifie le contexte local Windows par canal nommé. Il ne nécessite aucun identifiant de SAAM_corp.
@@ -19,7 +25,7 @@ Sans Docker, les calculs et déclarations se vérifient séparément depuis Proj
 python -B -m unittest discover -s tests -v
 ```
 
-Les 14 tests externes couvrent le moteur, le CSV du TP5, les fichiers déclarés, les boutons, les ACL de lecture et la syntaxe Python. Les 5 tests Odoo couvrent l’écart, la correction et l’approbation, le retour en atelier, la référence manquante et la nomenclature multiniveau. Il reste à vérifier les vraies permissions des trois rôles, le rendu PDF, les vues et le lien avec un ordre terminé dans l’interface.
+Les 15 tests externes couvrent le moteur, le CSV du TP5, les fichiers déclarés, les boutons, les droits Odoo 20 et les restrictions par société et la syntaxe Python. Les 5 tests Odoo couvrent l’écart, la correction et l’approbation, le retour en atelier, la référence manquante et la nomenclature multiniveau. Il reste à vérifier les vraies permissions des trois rôles, le rendu PDF, les vues et le lien avec un ordre terminé dans l’interface.
 
 ## 2. Installer sur l’environnement de projet
 

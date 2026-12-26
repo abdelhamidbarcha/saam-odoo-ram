@@ -1,0 +1,14 @@
+id,name,model_id,group_id/id,operation,domain
+control_viewer,control.viewer,saam.ram.control,saam_ram_control.group_viewer,r,
+control_tech,control.tech,saam.ram.control,saam_ram_control.group_technician,cru,
+control_manager,control.manager,saam.ram.control,saam_ram_control.group_manager,ru,
+control_admin,control.admin,saam.ram.control,base.group_system,cru,
+reading_viewer,reading.viewer,saam.ram.reading,saam_ram_control.group_viewer,r,
+reading_tech,reading.tech,saam.ram.reading,saam_ram_control.group_technician,crud,
+reading_admin,reading.admin,saam.ram.reading,base.group_system,crud,
+part_viewer,part.viewer,saam.ram.part,saam_ram_control.group_viewer,r,
+part_manager,part.manager,saam.ram.part,saam_ram_control.group_manager,cru,
+part_admin,part.admin,saam.ram.part,base.group_system,cru,
+rule_control_company,Contrôles RAM des sociétés actives,saam.ram.control,,crud,"[('company_id', 'in', company_ids)]"
+rule_line_company,Mesures RAM des sociétés actives,saam.ram.reading,,crud,"[('control_id.company_id', 'in', company_ids)]"
+rule_part_company,Articles RAM visibles dans les sociétés actives,saam.ram.part,,crud,"['|', ('template_id.company_id', '=', False), ('template_id.company_id', 'in', company_ids)]"

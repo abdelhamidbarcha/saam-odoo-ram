@@ -101,14 +101,44 @@ class TestPackage(unittest.TestCase):
                         self.assertIn(n.get('name'),methods)
         self.assertTrue({'controls','bon_ram','report_ram','group_technician','group_manager'} <= ids)
 
-    def test_acl(self):
-        with (ADDON/'security/ir.model.access.csv').open(encoding='utf-8') as f:
-            a=list(csv.DictReader(f))
-        self.assertEqual(len(a),10)
-        self.assertTrue(all(row['group_id:id'] for row in a))
-        for row in a:
-            if row['group_id:id']=='group_viewer':
-                self.assertEqual([row['perm_'+k] for k in ('read','write','create','unlink')],list("1000"))
+    def access_rows(self):
+        with (ADDON/'security/ir.access.csv').open(encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            self.assertEqual(reader.fieldnames, ["id", "name", "model_id", "group_id/id", "operation", "domain"])
+            return list(reader)
+
+    def test_odoo20_access(self):
+        manifest = ast.literal_eval((ADDON/'__manifest__.py').read_text(encoding='utf-8'))
+        self.assertIn('security/ir.access.csv', manifest['data'])
+        self.assertFalse((ADDON/'security/ir.model.access.csv').exists())
+        tree = ET.parse(ADDON/'security/groups.xml')
+        self.assertFalse(tree.findall(".//record[@model='ir.rule']"))
+        groups = {"saam_ram_control."+g.get("id") for g in tree.findall(".//record[@model='res.groups']")}
+        all_rows = self.access_rows()
+        self.assertEqual(len(set(row['id'] for row in all_rows)),13)
+        permissions = [r for r in all_rows if r['group_id/id']]
+        self.assertEqual(len(permissions),10)
+        for r in permissions:
+            self.assertIn(r['group_id/id'], groups | {'base.group_system'})
+            self.assertEqual(r['domain'], '')
+        rights = {(r['model_id'].split('.')[-1],r['group_id/id'].split('.')[-1]):r['operation'] for r in permissions}
+        self.assertEqual(rights, {
+            ('control','group_viewer'):'r',('control','group_technician'):'cru',
+            ('control','group_manager'):'ru',('control','group_system'):'cru',
+            ('reading','group_viewer'):'r',('reading','group_technician'):'crud',
+            ('reading','group_system'):'crud',('part','group_viewer'):'r',
+            ('part','group_manager'):'cru',('part','group_system'):'cru',
+        })
+
+    def test_global_restrictions(self):
+        rows = [r for r in self.access_rows() if not r['group_id/id']]
+        self.assertEqual(len(rows),3)
+        self.assertTrue(all(r['operation'] == 'crud' for r in rows))
+        self.assertEqual({r['model_id']:r['domain'] for r in rows}, {
+            'saam.ram.control': "[('company_id', 'in', company_ids)]",
+            'saam.ram.reading': "[('control_id.company_id', 'in', company_ids)]",
+            'saam.ram.part': "['|', ('template_id.company_id', '=', False), ('template_id.company_id', 'in', company_ids)]",
+        })
 
     def test_sources_compile(self):
         for f in ADDON.rglob('*.py'):
